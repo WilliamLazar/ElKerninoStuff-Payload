@@ -104,6 +104,9 @@
                   "evidence": null
                 }
               ]
+            },
+            "icon_key": {
+              "const": "elkerninostuff-ps5"
             }
           },
           "required": [
@@ -119,16 +122,21 @@
             "last_update",
             "description",
             "details_url",
-            "firmware"
+            "firmware",
+            "icon_key"
           ],
           "additionalProperties": false
         }
       }
+    },
+    "icons_url": {
+      "const": "icons.json"
     }
   },
   "required": [
     "name",
-    "payloads"
+    "payloads",
+    "icons_url"
   ],
   "additionalProperties": false
 }

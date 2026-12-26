@@ -65,3 +65,14 @@ class Catalogue(unittest.TestCase):
                                 env={"PATH": f"{gh.parent}:/usr/bin:/bin"})
         self.assertEqual(result.returncode, 1)
         self.assertEqual(self.path.read_bytes(), self.before)
+
+    def test_icon(self):
+        import base64
+        doc = parse((ROOT / "payloads.json").read_bytes())
+        icons = parse((ROOT / doc["icons_url"]).read_bytes())["icons"]
+        for row in doc["payloads"]:
+            prefix, encoded = icons[row["icon_key"]].split(",")
+            self.assertEqual(prefix, "data:image/png;base64")
+            png = base64.b64decode(encoded, validate=True)
+            self.assertEqual(png, (ROOT / "assets/elkerninostuff.png").read_bytes())
+            self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")

@@ -1,5 +1,6 @@
 {
   "name": "ElKerninoStuff for PS5",
+  "icons_url": "icons.json",
   "payloads": [
     {
       "id": "elkerninostuff-ps5",
@@ -27,7 +28,8 @@
         "developer_retail_test": "14.23, FPKG installation and one game launch",
         "independently_confirmed": [],
         "evidence": "https://github.com/Fenix46/kstuff-ng-14.xx/blob/v0.1.4/README.md#compatibility"
-      }
+      },
+      "icon_key": "elkerninostuff-ps5"
     }
   ]
 }

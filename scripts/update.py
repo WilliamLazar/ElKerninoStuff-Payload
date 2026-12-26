@@ -31,7 +31,7 @@ def record(channel, release_id, tag, published):
     reviewed = (release_id, tag) == (497183849, "v0.1.4")
     return dict(
         id="elkerninostuff-ps5" + ("" if channel == "stable" else "-prerelease"),
-        name=NAME, author="Fenix46 and contributors", source=SOURCE,
+        icon_key="elkerninostuff-ps5", name=NAME, author="Fenix46 and contributors", source=SOURCE,
         category="Homebrew", version=tag, release_id=release_id, channel=channel,
         published_at=published, last_update=published[:10],
         description=("Upstream credits @eymenhuda with faster 14.xx FPKG installation."
@@ -86,7 +86,7 @@ def update(pages, path=ROOT / "payloads.json"):
         raise ValueError("missing stable release")
     rows = [record(c, rid, tag, date) for c in ("stable", "prerelease")
             if c in selected for date, rid, tag in [selected[c]]]
-    doc = dict(name=TITLE, payloads=rows)
+    doc = dict(name=TITLE, icons_url="icons.json", payloads=rows)
     validate(doc)
     if path.exists():
         old = parse(path.read_bytes())

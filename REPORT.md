@@ -4,6 +4,8 @@ Reference tree 0502c93a6366de16e1f73213507ea597ee5314c3 contained one update wor
 
 ## Repository structure
 
+- assets/ and icons.json provide the original EK monogram and embedded PNG.
+
 - payloads.json contains release metadata.
 - payloads.schema.json defines the Draft 2020-12 contract.
 - scripts/check.sh retrieves paginated release metadata.
@@ -14,8 +16,8 @@ Reference tree 0502c93a6366de16e1f73213507ea597ee5314c3 contained one update wor
 
 ## Verification
 
-Seven local tests passed. JSON parsing, schema and semantic validation passed. The workflow parsed as YAML. A second live GitHub check returned unchanged. Five releases yielded v0.1.4 stable, published 2026-12-25, and no prerelease. No hardware testing was performed.
+Eight local tests passed. JSON parsing, schema and semantic validation passed. The workflow parsed as YAML. A second live GitHub check returned unchanged. Five releases yielded v0.1.4 stable, published 2026-12-25, and no prerelease. No hardware testing was performed.
 
-Proposed raw hosting URL (anonymous access requires public visibility)
+Verified public catalogue URL
 
 https://raw.githubusercontent.com/WilliamLazar/ElKerninoStuff-Payload/main/payloads.json
