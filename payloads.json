@@ -4,32 +4,24 @@
   "payloads": [
     {
       "id": "elkerninostuff-ps5",
+      "icon_key": "elkerninostuff-ps5",
       "name": "ElKerninoStuff",
       "author": "Fenix46 and contributors",
       "source": "https://github.com/Fenix46/kstuff-ng-14.xx",
       "category": "Homebrew",
-      "version": "v0.1.4",
-      "release_id": 497183849,
+      "version": "v0.1.5",
+      "release_id": 498611941,
       "channel": "stable",
-      "published_at": "2026-12-25T10:02:10Z",
-      "last_update": "2026-12-25",
-      "description": "Upstream credits @eymenhuda with faster 14.xx FPKG installation.",
-      "details_url": "https://github.com/Fenix46/kstuff-ng-14.xx/releases/tag/v0.1.4",
+      "published_at": "2026-12-26T16:22:37Z",
+      "last_update": "2026-12-26",
+      "description": "See upstream release notes.",
+      "details_url": "https://github.com/Fenix46/kstuff-ng-14.xx/releases/tag/v0.1.5",
       "firmware": {
-        "developer_fpkg_profiles": [
-          "14.00",
-          "14.10",
-          "14.20",
-          "14.22",
-          "14.23",
-          "14.40",
-          "14.42"
-        ],
-        "developer_retail_test": "14.23, FPKG installation and one game launch",
+        "developer_fpkg_profiles": [],
+        "developer_retail_test": null,
         "independently_confirmed": [],
-        "evidence": "https://github.com/Fenix46/kstuff-ng-14.xx/blob/v0.1.4/README.md#compatibility"
-      },
-      "icon_key": "elkerninostuff-ps5"
+        "evidence": null
+      }
     }
   ]
 }
