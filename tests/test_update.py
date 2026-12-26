@@ -76,3 +76,37 @@ class Catalogue(unittest.TestCase):
             png = base64.b64decode(encoded, validate=True)
             self.assertEqual(png, (ROOT / "assets/elkerninostuff.png").read_bytes())
             self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+
+    def test_review_refresh(self):
+        from scripts.update import refresh_reviews
+        doc = parse(self.before)
+        doc["payloads"][0]["description"] = "Old review"
+        import json
+        self.path.write_text(json.dumps(doc))
+        with self.assertRaises(ValueError):
+            validate(doc)
+        self.assertTrue(refresh_reviews(self.path))
+        self.assertEqual(self.path.read_bytes(), self.before)
+
+    def test_promotion(self):
+        preview = dict(BASE, id=2, tag_name="v1.1", prerelease=True)
+        update([[BASE, preview]], self.path)
+        update([[BASE, dict(preview, prerelease=False)]], self.path)
+        rows = parse(self.path.read_bytes())["payloads"]
+        self.assertEqual([(r["version"], r["channel"]) for r in rows], [("v1.1", "stable")])
+
+    def test_nonstandard_constants(self):
+        for data in ("NaN", "Infinity", "-Infinity"):
+            with self.assertRaises(ValueError):
+                parse(data)
+
+    def test_no_stable(self):
+        with self.assertRaises(ValueError):
+            update([[dict(BASE, prerelease=True)]], self.path)
+        self.assertEqual(self.path.read_bytes(), self.before)
+
+    def test_reused_tag_drops_evidence(self):
+        update([[dict(BASE, tag_name="v0.1.4")]], self.path)
+        firmware = parse(self.path.read_bytes())["payloads"][0]["firmware"]
+        self.assertIsNone(firmware["evidence"])
+        self.assertEqual(firmware["independently_confirmed"], [])

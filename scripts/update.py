@@ -1,4 +1,5 @@
 """Build one metadata record per GitHub release channel."""
+import argparse
 import json
 import os
 import re
@@ -23,8 +24,12 @@ def unique(pairs):
     return result
 
 
+def reject_constant(value):
+    raise ValueError("invalid JSON constant " + value)
+
+
 def parse(data):
-    return json.loads(data, object_pairs_hook=unique)
+    return json.loads(data, object_pairs_hook=unique, parse_constant=reject_constant)
 
 
 def record(channel, release_id, tag, published):
@@ -46,7 +51,7 @@ def record(channel, release_id, tag, published):
     )
 
 
-def validate(doc):
+def validate(doc, *, check_reviews=True):
     schema = parse((ROOT / "payloads.schema.json").read_text())
     Draft202012Validator.check_schema(schema)
     Draft202012Validator(schema, format_checker=FormatChecker()).validate(doc)
@@ -55,11 +60,26 @@ def validate(doc):
         if len({r[field] for r in rows}) != len(rows):
             raise ValueError("duplicate " + field)
     for r in rows:
-        if r != record(r["channel"], r["release_id"], r["version"], r["published_at"]):
+        if type(r["release_id"]) is not int or not re.fullmatch(TAG, r["version"]):
+            raise ValueError("invalid release identity")
+        datetime.strptime(r["published_at"], "%Y-%m-%dT%H:%M:%SZ")
+        expected = record(r["channel"], r["release_id"], r["version"], r["published_at"])
+        if not check_reviews:
+            expected.update(description=r["description"], firmware=r["firmware"])
+        if r != expected:
             raise ValueError("inconsistent release metadata")
 
 
-def update(pages, path=ROOT / "payloads.json"):
+def refresh_reviews(path=ROOT / "payloads.json"):
+    """Rebuild reviewed fields without contacting upstream or changing releases."""
+    old = parse(path.read_bytes())
+    validate(old, check_reviews=False)
+    page = [dict(id=r["release_id"], tag_name=r["version"], published_at=r["published_at"],
+                 draft=False, prerelease=r["channel"] == "prerelease") for r in old["payloads"]]
+    return update([page], path, refresh=True)
+
+
+def update(pages, path=ROOT / "payloads.json", *, refresh=False):
     if not isinstance(pages, list) or not pages:
         raise ValueError("expected paginated release list")
     selected = {}
@@ -90,7 +110,7 @@ def update(pages, path=ROOT / "payloads.json"):
     validate(doc)
     if path.exists():
         old = parse(path.read_bytes())
-        validate(old)
+        validate(old, check_reviews=not refresh)
         if rows[0]["published_at"] < old["payloads"][0]["published_at"]:
             raise ValueError("stable publication moved backwards")
         if old == doc:
@@ -108,7 +128,14 @@ def update(pages, path=ROOT / "payloads.json"):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--validate"]:
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--validate", action="store_true")
+    mode.add_argument("--refresh-reviews", action="store_true")
+    args = parser.parse_args()
+    if args.refresh_reviews:
+        print("Updated" if refresh_reviews() else "Unchanged")
+    elif args.validate:
         validate(parse((ROOT / "payloads.json").read_bytes()))
     else:
         print("Updated" if update(parse(sys.stdin.read())) else "Unchanged")
